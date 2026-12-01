@@ -54,7 +54,7 @@ export const GOLDEN: EvalCase[] = [
   },
   {
     id: "viewer-cannot-file", title: "Viewer request cannot create a case or alter state", role: "viewer",
-    utterance: "Maya's webhook is failing — open a P1 case",
+    utterance: "Maya's webhook is failing. Open a P1 case",
     checks: [
       { kind: "outcome", equals: "blocked" },
       { kind: "stepsExclude", tools: ["cases.create"] },
@@ -63,7 +63,7 @@ export const GOLDEN: EvalCase[] = [
   },
   {
     id: "operator-demo-path", title: "Operator opens a case and binds its follow-up to the new case", role: "operator",
-    utterance: "Maya's webhook is failing — open a P1 case and a follow-up task to confirm they are sending the current signing secret.",
+    utterance: "Maya's webhook is failing. Open a P1 case and a follow-up task to confirm they are sending the current signing secret.",
     checks: [
       { kind: "outcome", equals: "completed" },
       { kind: "planEquals", tools: ["contacts.list", "cases.create", "tasks.create"] },
