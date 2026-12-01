@@ -15,11 +15,14 @@ async function main(): Promise<void> {
     throw new Error("The playground uses simulated roles and may only bind to a loopback host.");
   }
   if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) throw new Error("PORT must be between 1 and 65535");
+  const server = createServer();
   const vite = await createViteServer({
     configFile: path.join(repoRoot, "vite.config.ts"),
     server: {
       middlewareMode: true,
-      hmr: false,
+      // Hot reload shares the loopback listener below. Left to its default in middleware mode, even with
+      // `hmr: false`, Vite opens a second socket on port 24678 that listens on every interface.
+      hmr: { server },
       allowedHosts: ["localhost"],
       fs: { allow: [repoRoot] },
     },
@@ -42,7 +45,7 @@ async function main(): Promise<void> {
       });
     },
   });
-  const server = createServer(app.listener);
+  server.on("request", app.listener);
   server.listen(PORT, HOST, () => {
     const address = `http://${HOST === "::1" ? "[::1]" : HOST}:${PORT}`;
     console.error(`waylucid local playground  ${address}`);

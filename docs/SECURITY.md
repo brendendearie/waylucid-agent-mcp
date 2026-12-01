@@ -12,6 +12,7 @@ This is a local, single-user, fictional-data simulator. The public role selector
 - Role-scoped catalogs, resource lists, and resource bodies marked `cacheScope: "private"` with `ttlMs: 0` on protocol revision 2026-07-28, so a shared intermediary is never told it may cache one role's view for another.
 - Confirmation challenges that are declined, missing, forged, expired, replayed, or presented for a different tool, argument set, or caller.
 - Credentials, personal contact details, and machine paths in any file that would be published.
+- The real playground process: it must open no hot-reload socket beside its loopback listener, and must refuse a hot-reload connection from a browser origin without the page token or addressed to another host name.
 
 ## Reporting a vulnerability
 
@@ -20,6 +21,8 @@ Report it privately through this repository's Security tab using GitHub private 
 ## Trust boundaries
 
 The playground uses loopback binding and Host/Origin validation. These reduce accidental network exposure and browser-origin attacks. They do not prevent another process/user on the same machine selecting supervisor. Do not tunnel, reverse-proxy, or deploy this development server.
+
+The playground process opens one listening socket, on loopback. Hot reload shares that socket. Until the December 2026 update it did not: with Vite 8.4 in middleware mode, the hot-reload WebSocket listened on port 24678 on every interface even with `hmr: false`. The fix attaches hot reload to the loopback listener, and `tests/server.test.ts` starts the real process and fails if the second socket comes back. A browser page needs Vite's per-page token and an allowed host name to connect to the hot-reload channel. A local process that sends no `Origin` header can connect without the token; that is Vite's design, it is the same local trust the paragraph above describes, and the channel carries file-change notices, not desk data.
 
 MCP schemas and server registration enforce the chosen role. Annotations such as `destructiveHint` are only hints, so the five tools that carry one are also gated in code. Each answers with a prompt and a signed challenge, and runs only when the same caller repeats the same tool and arguments with that challenge and an accepted answer. An answer sent without a challenge is ignored, and a challenge can be redeemed once within five minutes.
 

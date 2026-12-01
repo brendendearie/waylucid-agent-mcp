@@ -7,13 +7,15 @@ Recorded December 1, 2026, America/Phoenix. Environment: Linux, Node 22.23.5, pn
 | `pnpm install --frozen-lockfile` | Passed; 162 lockfile packages |
 | `pnpm audit` | No known vulnerabilities found |
 | `pnpm typecheck` | Passed |
-| `pnpm test` | 188 tests across 14 files passed; 1 skipped |
+| `pnpm test` | 192 tests across 15 files passed; 1 skipped |
 | `pnpm eval` | 22/22 fixtures, 85/85 assertions passed |
 | `pnpm eval --json` | Standalone JSON parsed successfully |
 | `pnpm build` | Playground production assets compiled |
-| JUnit reporter used by CI | 189 test cases reported, XML report emitted |
+| JUnit reporter used by CI | 193 test cases reported, XML report emitted |
 | `pnpm agent --role supervisor "resolve cs_webhook"` | Blocked with `CONFIRMATION_REQUIRED`, no calls, nonzero exit |
 | The same command with `--approve` | Completed; transcript records the approved prompt |
+| Listening sockets of the playground process | One, on 127.0.0.1. Before the fix the same check showed a second socket on port 24678 on every interface |
+| Hot-reload upgrade probes | 400 for a browser origin without the page token and for another host name; 101 for a local process that sends no `Origin` header |
 | Planted credential in `docs/` | `tests/public-safety.test.ts` failed, then passed once the file was removed |
 | Planted term in `.public-denylist.local` | The local-denylist check failed and named the denylist entry, not the term |
 

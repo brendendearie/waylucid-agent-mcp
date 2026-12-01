@@ -4,6 +4,14 @@ Dated entries, newest first. Each claim here is backed by a command recorded in 
 
 ## Unreleased
 
+### 2026-12-01: loopback-only playground
+
+Security
+
+- The playground process now opens one listening socket, on loopback. With Vite 8.4 in middleware mode, the hot-reload WebSocket had been listening on port 24678 on every interface even with `hmr: false`. Hot reload is now attached to the loopback listener.
+- Added `tests/server.test.ts`: 4 tests that start the real playground process, check that no second socket is opened, and check that a hot-reload connection is refused from a browser origin without the page token or for another host name.
+- README figures updated to 192 tests across 15 files.
+
 ### 2026-12-01: confirmation gate
 
 Added

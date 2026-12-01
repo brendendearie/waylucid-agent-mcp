@@ -11,7 +11,7 @@
 
 Harborline is a fictional operations desk built to make agent boundaries visible. It combines a real MCP server, role-scoped tools, a deterministic agent harness, optional OpenAI and Anthropic planners, an interactive React playground, and repeatable regression evidence.
 
-**[188 automated tests](docs/VERIFICATION.md) · 22/22 eval scenarios · 85/85 assertions · Windows and Linux CI · zero known vulnerabilities at the recorded audit**
+**[192 automated tests](docs/VERIFICATION.md) · 22/22 eval scenarios · 85/85 assertions · Windows and Linux CI · zero known vulnerabilities at the recorded audit**
 
 Built by **[Brenden Dearie](https://www.linkedin.com/in/brendendearie/)** · [GitHub](https://github.com/brendendearie)
 
@@ -48,7 +48,7 @@ That behavior is enforced across discovery, input schemas, dispatch, result reda
 | Failure containment | Execution stops after the first runtime error and reports remaining skipped steps | Dependency and repeated-action fixtures |
 | Confirmation for consequential actions | Five tools that change or close a record answer with a signed challenge first. They run only when the same caller repeats the same call with that challenge and an accepted answer | Declined, forged, expired, replayed, and re-targeted challenge tests with unchanged-state assertions |
 | Private catalogs on the stateless revision | On protocol 2026-07-28, role-scoped catalogs and resources are marked private with zero TTL and listed in a stable order | Protocol-revision tests over real round trips |
-| Local transport guards | Playground binds to loopback and validates Host, Origin, role headers, and body size | Real HTTP and Streamable HTTP MCP tests |
+| Local transport guards | The playground binds one loopback socket and validates Host, Origin, role headers, and body size | Real HTTP and Streamable HTTP MCP tests, plus a test that starts the real process and probes its sockets |
 | Auditable output | Human-readable transcripts, JSON traces, JUnit, and eval reports use explicit outcomes | CLI and CI artifact checks |
 | Public-safety gate | Every publishable file is scanned for credential formats, personal contact details, and machine paths | Planted-sample tests plus a full-tree scan |
 
@@ -149,7 +149,7 @@ pnpm audit
 
 The current recorded run includes:
 
-- **188 tests across 14 files**, including protocol, transport, permission, confirmation, CLI, state-invariance, protocol-revision, and public-safety checks.
+- **192 tests across 15 files**, including protocol, transport, permission, confirmation, CLI, state-invariance, protocol-revision, process-level socket, and public-safety checks.
 - **22/22 deterministic eval scenarios and 85/85 assertions** covering catalogs, writes, denials, confirmation, redaction, ambiguity, negation, and runtime conflicts.
 - **Four hosted CI targets:** Windows and Linux with Node 22 and 24.
 - **A frozen 162-package dependency graph** and zero known vulnerabilities at the recorded audit.
