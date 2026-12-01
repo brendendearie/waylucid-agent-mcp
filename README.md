@@ -11,7 +11,7 @@
 
 Harborline is a fictional operations desk built to make agent boundaries visible. It combines a real MCP server, role-scoped tools, a deterministic agent harness, optional OpenAI and Anthropic planners, an interactive React playground, and repeatable regression evidence.
 
-**[152 automated tests](docs/VERIFICATION.md) · 18/18 eval scenarios · 66/66 assertions · Windows and Linux CI · zero known vulnerabilities at the recorded audit**
+**[188 automated tests](docs/VERIFICATION.md) · 22/22 eval scenarios · 85/85 assertions · Windows and Linux CI · zero known vulnerabilities at the recorded audit**
 
 Built by **[Brenden Dearie](https://www.linkedin.com/in/brendendearie/)** · [GitHub](https://github.com/brendendearie)
 
@@ -46,6 +46,7 @@ That behavior is enforced across discovery, input schemas, dispatch, result reda
 | Safe result binding | A lookup must return exactly one record before a dependent write can use its ID | Missing and ambiguous lookup regressions |
 | Data redaction | Internal note bodies are only returned to supervisors | Protocol and snapshot tests |
 | Failure containment | Execution stops after the first runtime error and reports remaining skipped steps | Dependency and repeated-action fixtures |
+| Confirmation for consequential actions | Five tools that change or close a record answer with a signed challenge first. They run only when the same caller repeats the same call with that challenge and an accepted answer | Declined, forged, expired, replayed, and re-targeted challenge tests with unchanged-state assertions |
 | Private catalogs on the stateless revision | On protocol 2026-07-28, role-scoped catalogs and resources are marked private with zero TTL and listed in a stable order | Protocol-revision tests over real round trips |
 | Local transport guards | Playground binds to loopback and validates Host, Origin, role headers, and body size | Real HTTP and Streamable HTTP MCP tests |
 | Auditable output | Human-readable transcripts, JSON traces, JUnit, and eval reports use explicit outcomes | CLI and CI artifact checks |
@@ -63,6 +64,9 @@ flowchart LR
   B --> M[MCP dispatch + strict schemas]
   C --> M
   M --> S[In-memory ops store]
+  M -->|changes or closes a record| Q[Signed confirmation challenge]
+  Q -->|same call, accepted answer| S
+  Q -->|declined, forged, or expired| H
   S --> T[Redacted result + execution trace]
   V -->|invalid or forbidden| H[Blocked before execution]
   B -->|missing or ambiguous| H
@@ -102,6 +106,10 @@ pnpm agent --role viewer "list follow-up tasks"
 # Conservative refusal; state remains unchanged.
 pnpm agent "Do not open a case for Maya"
 
+# Changes an existing record: stops before the first call until approved.
+pnpm agent --role supervisor "resolve cs_webhook"
+pnpm agent --role supervisor --approve "resolve cs_webhook"
+
 # Inspect exactly what a role can discover.
 pnpm tools --role viewer --json
 
@@ -124,6 +132,8 @@ Use `pnpm agent --help` for supported options. Unknown, duplicate, and conflicti
 | Read internal note bodies | — | — | ✓ |
 | Reset the demo desk | — | — | ✓ |
 
+Five tools change or close an existing record: `cases.update`, `cases.assign`, `cases.resolve`, `tasks.complete`, and `contacts.update_status`. Every role that has one must also confirm each call. See [protocol revision notes](docs/PROTOCOL.md).
+
 All demo data is shared within one playground process and disappears when it stops. Separate CLI runs start from the seed.
 
 ## Verification
@@ -139,8 +149,8 @@ pnpm audit
 
 The current recorded run includes:
 
-- **152 tests across 13 files**, including protocol, transport, permission, CLI, state-invariance, protocol-revision, and public-safety checks.
-- **18/18 deterministic eval scenarios and 66/66 assertions** covering catalogs, writes, denials, redaction, ambiguity, negation, and runtime conflicts.
+- **188 tests across 14 files**, including protocol, transport, permission, confirmation, CLI, state-invariance, protocol-revision, and public-safety checks.
+- **22/22 deterministic eval scenarios and 85/85 assertions** covering catalogs, writes, denials, confirmation, redaction, ambiguity, negation, and runtime conflicts.
 - **Four hosted CI targets:** Windows and Linux with Node 22 and 24.
 - **A frozen 162-package dependency graph** and zero known vulnerabilities at the recorded audit.
 - **An interactive browser walkthrough** at desktop and 390px mobile width, with no horizontal page overflow or console warnings.
@@ -150,6 +160,8 @@ Read the [verification record](docs/VERIFICATION.md) for exact scope and receipt
 ## Connect an MCP host
 
 Run `pnpm mcp` as a stdio command from the repository directory. Set `WAYLUCID_ROLE` to `viewer`, `operator`, or `supervisor`; start with `viewer` for a read-only catalog. Protocol traffic stays on stdout and diagnostics go to stderr.
+
+The five confirmed tools answer with an elicitation prompt. A host has to answer it for those tools to run; this was exercised with the SDK client, not with third-party host interfaces.
 
 The playground also exposes Streamable HTTP at `/mcp`. Its `x-waylucid-role` header selects a demo role. Missing HTTP roles default to viewer and invalid roles are rejected.
 
@@ -171,7 +183,7 @@ Model and environment options are documented in [`.env.example`](.env.example). 
 - The store is in memory and has no tenancy, durable audit log, rate limiting, or distributed concurrency.
 - A later runtime failure stops subsequent calls but does not roll back earlier successful writes.
 - The planner is one-shot. Deterministic evals establish the checked behaviors, not general model accuracy.
-- Consequential production actions still need application-enforced confirmation and scoped credentials.
+- Confirmation proves the host answered a server-issued prompt for one exact action. It cannot prove a person read it, and production actions still need scoped credentials.
 
 See [design decisions](docs/DESIGN.md), [security scope](docs/SECURITY.md), [protocol revision notes](docs/PROTOCOL.md), the [demo walkthrough](docs/DEMO.md), and the [changelog](CHANGELOG.md).
 

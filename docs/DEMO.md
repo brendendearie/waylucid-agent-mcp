@@ -20,6 +20,8 @@ Compare operator/supervisor `cases.update` schemas: only supervisor can send `ta
 
 Resetting the fictional desk requires supervisor. The role selector is a simulator, not a login.
 
+Still as supervisor, run `resolve cs_webhook`. The plan stops before its first call and lists what needs confirmation. Choose "Approve and run": the case resolves and the transcript records the prompt that was approved. Open `tests/confirmation.test.ts` to show a forged, replayed, and re-targeted challenge each leaving the desk unchanged.
+
 ## 4. Show repeatable evidence
 
 Run the golden set. Open the harness-safety tests for malformed/ambiguous plans and the boundary tests for forbidden calls. Show actual results and explain what each gate proves.

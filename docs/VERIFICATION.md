@@ -7,11 +7,13 @@ Recorded December 1, 2026, America/Phoenix. Environment: Linux, Node 22.23.5, pn
 | `pnpm install --frozen-lockfile` | Passed; 162 lockfile packages |
 | `pnpm audit` | No known vulnerabilities found |
 | `pnpm typecheck` | Passed |
-| `pnpm test` | 152 tests across 13 files passed; 1 skipped |
-| `pnpm eval` | 18/18 fixtures, 66/66 assertions passed |
+| `pnpm test` | 188 tests across 14 files passed; 1 skipped |
+| `pnpm eval` | 22/22 fixtures, 85/85 assertions passed |
 | `pnpm eval --json` | Standalone JSON parsed successfully |
 | `pnpm build` | Playground production assets compiled |
-| JUnit reporter used by CI | 153 test cases reported, XML report emitted |
+| JUnit reporter used by CI | 189 test cases reported, XML report emitted |
+| `pnpm agent --role supervisor "resolve cs_webhook"` | Blocked with `CONFIRMATION_REQUIRED`, no calls, nonzero exit |
+| The same command with `--approve` | Completed; transcript records the approved prompt |
 | Planted credential in `docs/` | `tests/public-safety.test.ts` failed, then passed once the file was removed |
 | Planted term in `.public-denylist.local` | The local-denylist check failed and named the denylist entry, not the term |
 
@@ -19,7 +21,7 @@ The skipped test is the local-denylist check. It runs only when the untracked `.
 
 Before this update, `pnpm audit` reported 22 advisories against the September lockfile: 1 critical, 7 high, 11 moderate, and 3 low. Updating the MCP SDK from 2.0.0 to 2.4.0 left 15. Updating vite, vitest, zod, and the transitive `fast-uri` and `source-map-js` cleared the rest.
 
-New in this record: the protocol-revision tests negotiate MCP 2026-07-28 over real client and server round trips and assert private, zero-TTL cache fields and a stable catalog order for every role. See [protocol revision notes](PROTOCOL.md).
+New in this record: the protocol-revision tests negotiate MCP 2026-07-28 over real client and server round trips and assert private, zero-TTL cache fields and a stable catalog order for every role. The confirmation tests drive the multi round-trip flow by hand and show that a declined, missing, forged, expired, replayed, or re-targeted challenge leaves the desk unchanged. See [protocol revision notes](PROTOCOL.md).
 
 Key negative checks: forbidden tools and fields leave state unchanged; malformed or schema-invalid later calls prevent earlier writes; ambiguous lookups do not choose the first record; conditional/unsupported mutation commands refuse execution; failed runtime dependencies stop subsequent calls; a transport failure cannot masquerade as a permission denial. The CLI rejects unknown, duplicate, and conflicting flags before planning; JSON traces preserve completed/blocked exit statuses. The public-copy and public-safety regressions cover every publishable file.
 
@@ -29,7 +31,7 @@ No hosted run exists yet for the December update. The most recent hosted receipt
 
 ## Not verified
 
-Live paid-provider behavior, third-party host GUIs, production security, load/scalability, durable recovery, and customer outcomes were not established by these checks.
+Live paid-provider behavior, third-party host GUIs, production security, load/scalability, durable recovery, and customer outcomes were not established by these checks. The confirmation prompt was exercised with the SDK client only, not with a third-party host interface.
 
 The default provider models changed in the December update, and the OpenAI request now sends `max_completion_tokens` and no `temperature`. Those requests were not exercised against a live key.
 

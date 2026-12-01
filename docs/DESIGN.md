@@ -12,6 +12,7 @@ Authorization asks whether a role may perform an action. Intent handling asks wh
 | Whole-plan validation | A bad later call is caught before earlier writes | Runtime conflicts may still follow successful steps |
 | Unambiguous result binding | No arbitrary first-record selection | Zero/multiple matches require clarification |
 | Stop on first execution error | No continuation with failed dependencies | No rollback of earlier writes; not an atomic transaction |
+| Signed, single-use confirmation challenges | A consequential tool cannot run on a hint, an unprompted answer, or a challenge for another action or caller; nothing is stored while a prompt is pending | Proves the host answered, not that a person read it; spent challenges are tracked in one process |
 | In-memory store | Runs without infrastructure | No durability, tenancy, idempotency keys, or distributed concurrency |
 | Real MCP clients in tests | Discovery, schemas, transport and results exercised together | Does not prove compatibility with every host UI |
 
@@ -23,6 +24,6 @@ No score here estimates LLM accuracy. Provider tests substitute responses. A liv
 
 ## Production work left out
 
-An authenticated adapter must derive identity and scopes from verified credentials. Durable storage needs tenant/record-level authorization, concurrency control, idempotency, audit events, and recovery semantics. Consequential actions need application-enforced confirmation. Rate limits, telemetry, and feedback-driven planning should follow explicit requirements.
+An authenticated adapter must derive identity and scopes from verified credentials. Durable storage needs tenant/record-level authorization, concurrency control, idempotency, audit events, and recovery semantics. The confirmation gate needs a shared signing secret and a shared spent-challenge store before it can run on more than one instance. Rate limits, telemetry, and feedback-driven planning should follow explicit requirements.
 
 The next useful extension is one complete adapter with those boundaries tested.

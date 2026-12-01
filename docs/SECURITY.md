@@ -10,6 +10,7 @@ This is a local, single-user, fictional-data simulator. The public role selector
 - Invalid roles, malformed JSON, excessive bodies, invalid Host and cross-origin requests.
 - Requests whose wording must not accidentally turn a read into a write.
 - Role-scoped catalogs, resource lists, and resource bodies marked `cacheScope: "private"` with `ttlMs: 0` on protocol revision 2026-07-28, so a shared intermediary is never told it may cache one role's view for another.
+- Confirmation challenges that are declined, missing, forged, expired, replayed, or presented for a different tool, argument set, or caller.
 - Credentials, personal contact details, and machine paths in any file that would be published.
 
 ## Reporting a vulnerability
@@ -20,7 +21,9 @@ Report it privately through this repository's Security tab using GitHub private 
 
 The playground uses loopback binding and Host/Origin validation. These reduce accidental network exposure and browser-origin attacks. They do not prevent another process/user on the same machine selecting supervisor. Do not tunnel, reverse-proxy, or deploy this development server.
 
-MCP schemas and server registration enforce the chosen role. Annotations such as `destructiveHint` do not implement confirmation. Plan validation cannot prove that an arbitrary live-model action faithfully reflects user intent; production hosts must add human approval and scoped authority as appropriate.
+MCP schemas and server registration enforce the chosen role. Annotations such as `destructiveHint` are only hints, so the five tools that carry one are also gated in code. Each answers with a prompt and a signed challenge, and runs only when the same caller repeats the same tool and arguments with that challenge and an accepted answer. An answer sent without a challenge is ignored, and a challenge can be redeemed once within five minutes.
+
+That proves the host answered a server-issued prompt for one exact action. It does not prove a person read the prompt: a production host must put it in front of one. The signing key and the list of spent challenges live in one process, so several instances would need a shared secret and a shared store. Plan validation cannot prove that an arbitrary live-model action faithfully reflects user intent; production hosts must add scoped authority as appropriate.
 
 Provider calls are opt-in and use environment credentials. Never put secrets in prompts, fixtures, screenshots, or logs. Do not use customer data.
 

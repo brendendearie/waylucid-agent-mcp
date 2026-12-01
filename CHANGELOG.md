@@ -4,6 +4,21 @@ Dated entries, newest first. Each claim here is backed by a command recorded in 
 
 ## Unreleased
 
+### 2026-12-01: confirmation gate
+
+Added
+
+- Application-enforced confirmation for the five tools that change or close an existing record: `cases.update`, `cases.assign`, `cases.resolve`, `tasks.complete`, and `contacts.update_status`. Each answers `input_required` with a prompt and a signed, single-use challenge, on the multi round-trip pattern of MCP revision 2026-07-28. The server stores nothing while a prompt is pending.
+- `tests/confirmation.test.ts`: 34 tests. A declined, missing, forged, expired, replayed, or re-targeted challenge leaves the desk unchanged, and the set of confirmed tools must equal the set advertised as destructive.
+- Four eval scenarios, for 22 in total and 85 assertions.
+- `pnpm agent --approve`, an `approve` field on the playground API, and an "Approve and run" step in the playground.
+
+Changed
+
+- A plan that contains a confirmed tool no longer starts without approval. It stops before its first call, including its reads, and reports `CONFIRMATION_REQUIRED`.
+- Sessions decline every prompt unless given an explicit policy, so existing tests and fixtures that run a confirmed tool now approve explicitly.
+- README figures updated to 188 tests across 14 files.
+
 ### 2026-12-01: public safety and currency
 
 Security
@@ -23,7 +38,7 @@ Changed
 
 - Default planner models are now `gpt-6.2-sol` and `claude-sonnet-5-5`. The OpenAI request sends `max_completion_tokens` and no longer sends `temperature`. Not exercised against a live key.
 - Security guidance link points at the 2026-07-28 documentation.
-- README figures updated to 152 tests across 13 files and a 162-package lockfile.
+- README figures updated to 152 tests across 13 files and a 162-package lockfile at that commit.
 
 ## 0.1.0: 2026-09-16
 
