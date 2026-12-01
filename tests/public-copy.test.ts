@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = join(import.meta.dirname, "..");
-const ROOTS = ["README.md", "CONTRIBUTING.md", "package.json", "playground", "src", "docs"];
+const ROOTS = ["README.md", "CONTRIBUTING.md", "CHANGELOG.md", "package.json", "playground", "src", "docs"];
 
 /** Phrases that belong in an unpublished brief, not on a public GitHub page. */
 const FORBIDDEN = [
