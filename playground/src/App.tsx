@@ -44,6 +44,8 @@ type Trace = {
   denied: string[];
   outcome: "completed" | "blocked" | "failed";
   issue?: { code: string; message: string };
+  awaitingConfirmation?: Array<{ tool: string; arguments: Record<string, unknown> }>;
+  confirmations?: Array<{ message: string; approved: boolean }>;
 };
 
 type EvalReport = {
@@ -93,14 +95,14 @@ export default function App() {
     void loadDesk(role);
   }, [role, loadDesk]);
 
-  const run = async () => {
+  const run = async (approve = false) => {
     setBusy("run");
     setError(null);
     try {
       const body = await fetch("/api/agent", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ utterance, role }),
+        body: JSON.stringify({ utterance, role, approve }),
       }).then(async (response) => {
         if (!response.ok) throw new Error(`agent failed (${response.status})`);
         return (await response.json()) as { trace: Trace; desk: Desk };
@@ -278,6 +280,31 @@ export default function App() {
               {trace.denied.length > 0 ? (
                 <p className="font-mono text-xs text-rose">Denied (not advertised): {trace.denied.join(", ")}</p>
               ) : null}
+              {trace.awaitingConfirmation?.length ? (
+                <div className="rounded-lg border border-dashed border-amber/50 px-3 py-3">
+                  <p className="font-mono text-xs text-amber uppercase">Confirmation required</p>
+                  <ul className="mt-2 space-y-1">
+                    {trace.awaitingConfirmation.map((call, index) => (
+                      <li key={`${call.tool}-${index}`} className="font-mono text-[11px] leading-5 text-paper">
+                        {call.tool} {JSON.stringify(call.arguments)}
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => void run(true)}
+                    disabled={busy !== null}
+                    className="mt-3 rounded-lg bg-amber px-3 py-2 text-sm font-semibold text-ink disabled:opacity-50"
+                  >
+                    Approve and run
+                  </button>
+                </div>
+              ) : null}
+              {trace.confirmations?.map((record, index) => (
+                <p key={`confirmation-${index}`} className={`font-mono text-[11px] leading-5 ${record.approved ? "text-mint" : "text-rose"}`}>
+                  {record.approved ? "confirmed" : "declined"}: {record.message}
+                </p>
+              ))}
               <ol className="space-y-2">
                 {trace.steps.map((step, index) => (
                   <li key={`${step.name}-${index}`} className="rounded-lg border border-line bg-ink px-3 py-2">

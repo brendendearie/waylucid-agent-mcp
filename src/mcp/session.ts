@@ -5,9 +5,17 @@ import type { OpsStore } from "../store.ts";
 import { desk } from "../store.ts";
 import { createOpsServer } from "./create-server.ts";
 
+/** What the host is asked to approve. The message names the tool, the caller, and every argument. */
+export type ConfirmationRequest = { message: string };
+/** Decides one confirmation prompt. Anything other than `true` declines. */
+export type ConfirmationPolicy = (request: ConfirmationRequest) => boolean | Promise<boolean>;
+export type ConfirmationRecord = { message: string; approved: boolean };
+
 export type OpsSession = {
   role: Role;
   client: Client;
+  /** Every confirmation prompt this session answered, in order. */
+  confirmations: ConfirmationRecord[];
   close: () => Promise<void>;
 };
 
@@ -25,7 +33,9 @@ function authInfoFor(role: Role): AuthInfo {
   };
 }
 
-export async function openOpsSession(options: { role: Role; store?: OpsStore } = { role: "operator" }): Promise<OpsSession> {
+export async function openOpsSession(
+  options: { role: Role; store?: OpsStore; confirm?: ConfirmationPolicy } = { role: "operator" },
+): Promise<OpsSession> {
   const store = options.store ?? desk;
   const handler = createMcpHandler(({ authInfo }) => {
     const role = (authInfo?.clientId?.replace("harborline-", "") ?? options.role) as Role;
@@ -41,13 +51,22 @@ export async function openOpsSession(options: { role: Role; store?: OpsStore } =
 
   const client = new Client(
     { name: "waylucid-harness", version: "0.1.0" },
-    { versionNegotiation: { mode: "auto" } },
+    { versionNegotiation: { mode: "auto" }, capabilities: { elicitation: { form: {} } } },
   );
+  const confirmations: ConfirmationRecord[] = [];
+  // Without an explicit policy every prompt is declined, so a consequential tool cannot run by default.
+  client.setRequestHandler("elicitation/create", async (request) => {
+    const message = request.params.message;
+    const approved = (await options.confirm?.({ message })) === true;
+    confirmations.push({ message, approved });
+    return approved ? { action: "accept", content: { confirm: true } } : { action: "decline" };
+  });
   await client.connect(transport);
 
   return {
     role: options.role,
     client,
+    confirmations,
     close: async () => {
       await client.close();
       await handler.close();

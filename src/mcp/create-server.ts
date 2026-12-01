@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { parseRole } from "../auth.ts";
 import type { Role } from "../ontology.ts";
 import { desk, OpsStore } from "../store.ts";
+import { verifyRequestState } from "./confirm.ts";
 import { registerResources } from "./resources.ts";
 import { registerTools } from "./tools.ts";
 
@@ -42,6 +43,8 @@ export function createOpsServer(options: CreateServerOptions = {}): McpServer {
         "resources/templates/list": ROLE_SCOPED_CACHE,
         "resources/read": ROLE_SCOPED_CACHE,
       },
+      // Confirmation challenges are signed. Forged, expired, or foreign state is refused here.
+      requestState: { verify: verifyRequestState },
     },
   );
   registerTools(server, store, role);

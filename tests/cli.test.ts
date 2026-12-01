@@ -15,9 +15,11 @@ describe("agent command parsing", () => {
 
   it("keeps utterances intact and supports explicit role precedence", () => {
     expect(parseAgentCommand(["--role=viewer", "--json", "show cases"], "supervisor"))
-      .toEqual({ mode: "run", role: "viewer", json: true, utterance: "show cases" });
+      .toEqual({ mode: "run", role: "viewer", json: true, utterance: "show cases", approve: false });
     expect(parseAgentCommand(["--demo"], "operator"))
-      .toEqual({ mode: "run", role: "operator", json: false, utterance: DEMO_UTTERANCE });
+      .toEqual({ mode: "run", role: "operator", json: false, utterance: DEMO_UTTERANCE, approve: false });
+    expect(parseAgentCommand(["--role", "supervisor", "--approve", "resolve cs_webhook"]))
+      .toEqual({ mode: "run", role: "supervisor", json: false, utterance: "resolve cs_webhook", approve: true });
     expect(parseAgentCommand(["--list", "--role", "viewer", "--json"]))
       .toEqual({ mode: "catalog", role: "viewer", json: true });
   });

@@ -34,6 +34,7 @@ function roleFromRequest(req: IncomingMessage, url: URL): Role {
 const agentBodySchema = z.strictObject({
   utterance: z.string().trim().min(1).max(10_000).optional(),
   role: z.enum(ROLES).optional(),
+  approve: z.boolean().optional(),
 });
 
 export async function catalogFor(role: Role, store: OpsStore = desk): Promise<CatalogResponse> {
@@ -80,14 +81,14 @@ export async function handleApi(req: IncomingMessage, res: ServerResponse, url: 
 
   if (req.method === "POST" && url.pathname === "/api/agent") {
     const parsed = agentBodySchema.safeParse(await readJson(req));
-    if (!parsed.success) throw new HttpError(400, "invalid agent request: expected utterance and an optional valid role");
+    if (!parsed.success) throw new HttpError(400, "invalid agent request: expected utterance, an optional valid role, and an optional approve flag");
     const body = parsed.data;
     if (body.role && (url.searchParams.has("role") || req.headers["x-waylucid-role"] !== undefined) && body.role !== role) {
       throw new HttpError(400, "conflicting roles");
     }
     const utterance = body.utterance ?? DEMO_UTTERANCE;
     const agentRole = parseRole(body.role ?? role);
-    const trace = await runAgent({ utterance, role: agentRole, store, planner: "mock" });
+    const trace = await runAgent({ utterance, role: agentRole, store, planner: "mock", approve: body.approve === true });
     send(res, 200, { trace, desk: store.snapshot(agentRole) });
     return;
   }

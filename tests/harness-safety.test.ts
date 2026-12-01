@@ -69,7 +69,7 @@ describe("bounded mock commands", () => {
 
   it("accepts an exact pause command without arbitrary suffixes", async () => {
     const store = new OpsStore();
-    const trace = await runAgent({ utterance: "pause contact Maya Chen", role: "supervisor", planner: "mock", store });
+    const trace = await runAgent({ utterance: "pause contact Maya Chen", role: "supervisor", planner: "mock", store, approve: true });
     expect(trace.outcome).toBe("completed");
     expect(store.getContact("ct_maya").status).toBe("paused");
     expect(store.getContact("ct_jordan").status).toBe("active");
@@ -77,7 +77,7 @@ describe("bounded mock commands", () => {
 
   it("executes an explicit supervisor target, not the first listed case", async () => {
     const store = new OpsStore();
-    const trace = await runAgent({ utterance: "assign cs_invoice to pr_operator and resolve it", role: "supervisor", store, planner: "mock" });
+    const trace = await runAgent({ utterance: "assign cs_invoice to pr_operator and resolve it", role: "supervisor", store, planner: "mock", approve: true });
     expect(trace.outcome).toBe("completed");
     expect(store.getCase("cs_invoice").status).toBe("resolved");
     expect(store.getCase("cs_invoice").assigneeId).toBe("pr_operator");
@@ -86,14 +86,14 @@ describe("bounded mock commands", () => {
 
   it("retains the user's explicit resolution summary", async () => {
     const store = new OpsStore();
-    const trace = await runAgent({ utterance: "Resolve case cs_webhook with resolution: Current signing secret verified", role: "supervisor", store, planner: "mock" });
+    const trace = await runAgent({ utterance: "Resolve case cs_webhook with resolution: Current signing secret verified", role: "supervisor", store, planner: "mock", approve: true });
     expect(trace.outcome).toBe("completed");
     expect(store.getCase("cs_webhook").resolutionSummary).toBe("Current signing secret verified");
   });
 
   it("binds and completes an explicit task ID", async () => {
     const store = new OpsStore();
-    const trace = await runAgent({ utterance: "complete tk_retries", role: "operator", store, planner: "mock" });
+    const trace = await runAgent({ utterance: "complete tk_retries", role: "operator", store, planner: "mock", approve: true });
     expect(trace.outcome).toBe("completed");
     expect(store.getTask("tk_retries").status).toBe("done");
     expect(store.getTask("tk_credit").status).toBe("open");

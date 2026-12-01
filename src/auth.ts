@@ -40,6 +40,23 @@ const TOOL_ROLES: Record<ToolName, readonly Role[]> = {
   "tasks.complete": ["operator", "supervisor"],
 };
 
+/**
+ * Tools that change or close an existing record. Each carries `destructiveHint`, and
+ * each is refused until the caller answers a server-issued confirmation challenge.
+ * A test keeps this set and the advertised annotations identical.
+ */
+const CONFIRMED_TOOLS: ReadonlySet<ToolName> = new Set<ToolName>([
+  "contacts.update_status",
+  "cases.update",
+  "cases.assign",
+  "cases.resolve",
+  "tasks.complete",
+]);
+
+export function requiresConfirmation(tool: ToolName): boolean {
+  return CONFIRMED_TOOLS.has(tool);
+}
+
 export const PRINCIPALS: Record<Role, Principal> = {
   viewer: {
     id: "pr_viewer",
