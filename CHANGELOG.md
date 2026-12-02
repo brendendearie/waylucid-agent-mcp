@@ -4,6 +4,10 @@ Dated entries, newest first. Each claim here is backed by a command recorded in 
 
 ## Unreleased
 
+### 2026-12-02: hosted receipts
+
+- The verification record links the hosted CI runs for the December changes: all four targets passed on each of the three pull-request heads.
+
 ### 2026-12-01: interface, figures, and self-checking docs
 
 Added

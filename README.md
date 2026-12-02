@@ -202,7 +202,7 @@ pnpm audit
 - **A frozen 165-package dependency graph** and zero known vulnerabilities at the recorded audit.
 - **A scripted browser walkthrough** at desktop and 390px phone width, with no horizontal page overflow, console warnings, or requests to another origin.
 
-Hosted CI runs the same gates on four targets for every push and pull request: Windows and Linux with Node 22 and 24. It uploads JUnit and JSON eval artifacts for each job. The verification record links the most recent hosted receipt, names the changes that have not had one yet, and lists what was not verified.
+Hosted CI runs the same gates on four targets for every push and pull request: Windows and Linux with Node 22 and 24. It uploads JUnit and JSON eval artifacts for each job. The verification record links the hosted receipts and lists what was not verified.
 
 ## Connect an MCP host
 

@@ -1,6 +1,6 @@
 # Local verification record
 
-Recorded December 1, 2026, America/Phoenix. Environment: Linux, Node 22.23.5, pnpm 11.19.0, MCP SDK 2.4.0, and Chrome for Testing 158 driven by playwright-core 1.65.1 for the browser rows. This records a local verification run, not a hosted CI result. Windows was not repeated for this record; the September record below still describes it.
+Recorded December 1, 2026, America/Phoenix. Environment: Linux, Node 22.23.5, pnpm 11.19.0, MCP SDK 2.4.0, and Chrome for Testing 158 driven by playwright-core 1.65.1 for the browser rows. The table records a local run on Linux. Windows and Node 24 were covered by hosted CI the next day; see the hosted receipt below.
 
 | Gate | Observed result |
 | --- | --- |
@@ -36,7 +36,17 @@ Key negative checks: forbidden tools and fields leave state unchanged; malformed
 
 ## Hosted CI receipt
 
-No hosted run exists yet for the December update, including its workflow change that adds `pnpm figures`. The most recent hosted receipt is for commit `6239570`, which passed all four hosted configurations in both its [branch run](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/35126556408) and [pull-request run](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/35126561682): Windows and Linux with Node 22 and 24. Each ran frozen install, typecheck, tests, evals, and build, then uploaded verification reports.
+The December update passed all four hosted configurations, Windows and Linux with Node 22 and 24, on each of its three pull-request heads on December 2, 2026:
+
+| Commit | Change | Pull-request run |
+| --- | --- | --- |
+| `a3a634f` | Dependency audit fixes, private cache scope, public-safety scan | [46968506235](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/46968506235) |
+| `52b87d6` | Confirmation gate | [46968510086](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/46968510086) |
+| `4b49c24` | Loopback fix, interface, captured figures, self-checking docs | [46968516497](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/46968516497) |
+
+Each job ran frozen install, typecheck, tests, evals, and build. The run for `4b49c24` also ran `pnpm figures` on every target, the first time that step ran on Windows. The commit that added this table changed only documentation and is not listed in it.
+
+The September receipt is for commit `6239570`, which passed all four hosted configurations in both its [branch run](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/35126556408) and [pull-request run](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/35126561682): Windows and Linux with Node 22 and 24. Each ran frozen install, typecheck, tests, evals, and build, then uploaded verification reports.
 
 ## Not verified
 
