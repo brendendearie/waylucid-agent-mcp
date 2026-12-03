@@ -15,7 +15,7 @@
 
 Harborline is a fictional operations desk built to make agent boundaries visible. It combines a real MCP server, role-scoped tools, a deterministic agent harness, optional OpenAI and Anthropic planners, an interactive React playground, and repeatable regression evidence.
 
-**[209 automated tests](docs/VERIFICATION.md) · 22/22 eval scenarios · 85/85 assertions · zero known vulnerabilities at the recorded audit · the test, eval, tool, and dependency counts on this page are compared with a fresh run by `pnpm check`**
+**[210 automated tests](docs/VERIFICATION.md) · 22/22 eval scenarios · 85/85 assertions · zero known vulnerabilities at the recorded audit · the test, eval, tool, and dependency counts on this page are compared with a fresh run by `pnpm check`**
 
 Built by **[Brenden Dearie](https://www.linkedin.com/in/brendendearie/)** · [GitHub](https://github.com/brendendearie)
 
@@ -197,7 +197,7 @@ pnpm audit
 
 `pnpm check` runs typecheck, test, eval, figures, and build in that order. The current local run, recorded in the [verification record](docs/VERIFICATION.md):
 
-- **209 tests across 16 files**, including protocol, transport, permission, confirmation, CLI, state-invariance, protocol-revision, process-level socket, documentation, and public-safety checks.
+- **210 tests across 16 files**, including protocol, transport, permission, confirmation, CLI, state-invariance, protocol-revision, process-level socket, documentation, and public-safety checks.
 - **22/22 deterministic eval scenarios and 85/85 assertions** covering catalogs, writes, denials, confirmation, redaction, ambiguity, negation, and runtime conflicts.
 - **A frozen 165-package dependency graph** and zero known vulnerabilities at the recorded audit.
 - **A scripted browser walkthrough** at desktop and 390px phone width, with no horizontal page overflow, console warnings, or requests to another origin.

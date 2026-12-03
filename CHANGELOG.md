@@ -6,6 +6,7 @@ Dated entries, newest first. Each claim here is backed by a command recorded in 
 
 ### 2026-12-03: test timeout for subprocess tests
 
+- README and verification figures updated to 210 tests across 16 files after the tool input bound and its boundary test (#7) merged to `main`. `pnpm figures` reported the stale counts.
 - Raised the Vitest timeout from the 5 second default to 30 seconds. Two tests that start a CLI subprocess timed out once on the Windows, Node 24 runner at 5.3 and 5.5 seconds; the same code had passed there at 1.3 and 2.2 seconds the day before. No test was changed, skipped, or removed.
 
 ### 2026-12-02: hosted receipts

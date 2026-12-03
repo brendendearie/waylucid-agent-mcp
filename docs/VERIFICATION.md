@@ -1,18 +1,18 @@
 # Local verification record
 
-Recorded December 1, 2026, America/Phoenix. Environment: Linux, Node 22.23.5, pnpm 11.19.0, MCP SDK 2.4.0, and Chrome for Testing 158 driven by playwright-core 1.65.1 for the browser rows. The table records a local run on Linux. Windows and Node 24 were covered by hosted CI the next day; see the hosted receipt below.
+Recorded December 1, 2026, America/Phoenix. Environment: Linux, Node 22.23.5, pnpm 11.19.0, MCP SDK 2.4.0, and Chrome for Testing 158 driven by playwright-core 1.65.1 for the browser rows. The table records a local run on Linux. Windows and Node 24 were covered by hosted CI the next day; see the hosted receipt below. The test totals were measured again on December 3, 2026, after a bound on tool input size and its boundary test merged to `main`.
 
 | Gate | Observed result |
 | --- | --- |
 | `pnpm install --frozen-lockfile` | Passed; 165 lockfile packages |
 | `pnpm audit` | No known vulnerabilities found |
 | `pnpm typecheck` | Passed |
-| `pnpm test` | 209 tests across 16 files passed; 1 skipped |
+| `pnpm test` | 210 tests across 16 files passed; 1 skipped |
 | `pnpm eval` | 22/22 fixtures, 85/85 assertions passed |
 | `pnpm eval --json` | Standalone JSON parsed successfully |
 | `pnpm figures` | Every count quoted in the README and in this record matched the run. With stale numbers in place it failed and named each one |
 | `pnpm build` | Playground production assets compiled |
-| JUnit reporter used by CI | 210 test cases reported, XML report emitted |
+| JUnit reporter used by CI | 211 test cases reported, XML report emitted |
 | `pnpm agent --role supervisor "resolve cs_webhook"` | Blocked with `CONFIRMATION_REQUIRED`, no calls, nonzero exit |
 | The same command with `--approve` | Completed; transcript records the approved prompt |
 | `pnpm capture` | Six README images written from the running playground. No console warnings, page errors, requests to another origin, unnamed or undersized controls, or horizontal overflow at 1440px, 1200px, or 390px |
