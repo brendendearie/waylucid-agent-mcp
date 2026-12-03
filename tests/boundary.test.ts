@@ -101,6 +101,18 @@ describe("protocol boundary", () => {
     }
   });
 
+  it("bounds tool input elements before validating a large collection", async () => {
+    const { session, store } = await connect("supervisor");
+    const before = store.snapshot("supervisor");
+    const result = await callTool(session.client, "cases.update", {
+      case_id: "cs_webhook",
+      tags: Array.from({ length: 257 }, () => "large"),
+    });
+    expect(result.isError).toBe(true);
+    expect(result.text).toContain("maximum of 256 elements");
+    expect(store.snapshot("supervisor")).toEqual(before);
+  });
+
   for (const role of ["viewer", "operator"] as const) {
     it(`${role} cannot obtain internal notes through reads or resources`, async () => {
       const { session, store } = await connect(role);

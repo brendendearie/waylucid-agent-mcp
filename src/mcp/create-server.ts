@@ -37,6 +37,7 @@ export function createOpsServer(options: CreateServerOptions = {}): McpServer {
       ].join(" "),
     },
     {
+      maxToolInputElements: 256,
       cacheHints: {
         "tools/list": ROLE_SCOPED_CACHE,
         "resources/list": ROLE_SCOPED_CACHE,
