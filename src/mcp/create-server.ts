@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { parseRole } from "../auth.ts";
 import type { Role } from "../ontology.ts";
 import { desk, OpsStore } from "../store.ts";
+import { verifyRequestState } from "./confirm.ts";
 import { registerResources } from "./resources.ts";
 import { registerTools } from "./tools.ts";
 
@@ -31,7 +32,7 @@ export function createOpsServer(options: CreateServerOptions = {}): McpServer {
       description: [
         `Harborline ops desk as ${role}.`,
         "Harborline is fictional seed data.",
-        "Use only advertised tools. Do not invent ids — list or search first.",
+        "Use only advertised tools. Do not invent ids. List or search first.",
         "Internal notes are supervisor-only and must never be paraphrased to a customer.",
       ].join(" "),
     },
@@ -42,6 +43,8 @@ export function createOpsServer(options: CreateServerOptions = {}): McpServer {
         "resources/templates/list": ROLE_SCOPED_CACHE,
         "resources/read": ROLE_SCOPED_CACHE,
       },
+      // Confirmation challenges are signed. Forged, expired, or foreign state is refused here.
+      requestState: { verify: verifyRequestState },
     },
   );
   registerTools(server, store, role);

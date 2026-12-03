@@ -33,8 +33,9 @@ jobs:
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
-      - run: pnpm test --reporter=default --reporter=junit --outputFile.junit=test-results.xml
+      - run: pnpm test:report
       - run: pnpm eval --json > eval-report.json
+      - run: pnpm figures
       - run: pnpm build
       - name: Preserve verification evidence
         if: always()

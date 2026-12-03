@@ -1,8 +1,8 @@
 import type { Role } from "../ontology.ts";
 import type { OpsStore } from "../store.ts";
-import { callTool, listToolCatalog, openOpsSession, type ToolCallResult } from "../mcp/session.ts";
+import { callTool, listToolCatalog, openOpsSession, type ConfirmationRecord, type ToolCallResult } from "../mcp/session.ts";
 import { detectProvider, planWithLlm } from "./llm.ts";
-import { planWithMock, type Plan } from "./planner.ts";
+import { planWithMock, type Plan, type PlannedCall } from "./planner.ts";
 import { PlanValidationError, validatePlan } from "./validation.ts";
 
 export type AgentTrace = {
@@ -14,6 +14,10 @@ export type AgentTrace = {
   /** Optional for callers constructing legacy/direct-tool traces; runAgent always sets it. */
   outcome?: "completed" | "blocked" | "failed";
   issue?: { code: string; message: string; stepIndex?: number };
+  /** Planned calls that need confirmation. Set when the run stopped before the first call to ask for it. */
+  awaitingConfirmation?: PlannedCall[];
+  /** Confirmation prompts the server issued during the run, with the answer each received. */
+  confirmations?: ConfirmationRecord[];
 };
 
 type Binding = { id?: string; problem?: string };
@@ -56,6 +60,8 @@ export async function runAgent(options: {
   role: Role;
   store?: OpsStore;
   planner?: "mock" | "openai" | "anthropic";
+  /** Answer server confirmation prompts with yes. Without it, a plan that needs confirmation does not start. */
+  approve?: boolean;
 }): Promise<AgentTrace> {
   const planner = options.planner ?? detectProvider();
   const trace: AgentTrace = {
@@ -63,7 +69,7 @@ export async function runAgent(options: {
     plan: { planner, rationale: "Planning has not completed.", calls: [] },
     steps: [], denied: [], outcome: "failed",
   };
-  const session = await openOpsSession({ role: options.role, store: options.store });
+  const session = await openOpsSession({ role: options.role, store: options.store, confirm: options.approve ? () => true : undefined });
   try {
     const catalog = await listToolCatalog(session.client);
     const rawPlan = planner === "mock" ? planWithMock(options.utterance, options.role) : await planWithLlm({
@@ -79,6 +85,20 @@ export async function runAgent(options: {
     if (!trace.plan.calls.length) {
       trace.outcome = "blocked";
       trace.issue = { code: "EMPTY_PLAN", message: "No executable action was planned. Clarify the request." };
+      return trace;
+    }
+
+    // The server enforces confirmation call by call. Asking for the whole plan up front
+    // keeps an unapproved workflow from running its earlier steps and then stopping.
+    const consequential = new Set(catalog.filter((tool) => tool.annotations?.destructiveHint === true).map((tool) => tool.name));
+    const gated = trace.plan.calls.filter((call) => consequential.has(call.tool));
+    if (gated.length && !options.approve) {
+      trace.outcome = "blocked";
+      trace.awaitingConfirmation = gated;
+      trace.issue = {
+        code: "CONFIRMATION_REQUIRED",
+        message: `${[...new Set(gated.map((call) => call.tool))].join(", ")} would change or close an existing record. Approve the plan to continue. No part of this workflow has executed.`,
+      };
       return trace;
     }
 
@@ -113,6 +133,7 @@ export async function runAgent(options: {
     trace.issue = { code: error instanceof PlanValidationError ? error.code : "PLANNING_FAILED", message: error instanceof Error ? error.message : "Planning failed." };
     return trace;
   } finally {
+    if (session.confirmations.length) trace.confirmations = [...session.confirmations];
     await session.close();
   }
 }
@@ -120,7 +141,9 @@ export async function runAgent(options: {
 export function formatTrace(trace: AgentTrace): string {
   const lines = [`role=${trace.role}  planner=${trace.plan.planner}  outcome=${trace.outcome ?? "unknown"}`, trace.plan.rationale];
   if (trace.denied.length) lines.push(`denied (not advertised): ${trace.denied.join(", ")}`);
+  if (trace.awaitingConfirmation?.length) lines.push(`confirmation required: ${trace.awaitingConfirmation.map((call) => call.tool).join(", ")}`);
   if (trace.issue) lines.push(`${trace.issue.code}: ${trace.issue.message}`);
+  for (const record of trace.confirmations ?? []) lines.push(`${record.approved ? "confirmed" : "declined"}: ${record.message}`);
   for (const step of trace.steps) {
     lines.push(`${step.isError ? "ERR " : "ok  "}${step.name}  ${JSON.stringify(step.arguments)}`);
     lines.push(step.text.split("\n").map((line) => `    ${line}`).join("\n"));

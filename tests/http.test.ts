@@ -64,6 +64,38 @@ describe("local playground HTTP boundary", () => {
     expect((await post("/api/agent?role=viewer", '{"role":"supervisor"}')).status).toBe(400);
   });
 
+  it("stops a consequential plan until the request approves it", async () => {
+    const before = store.snapshot("supervisor");
+    const held = await post("/api/agent?role=supervisor", JSON.stringify({ utterance: "resolve cs_webhook" }));
+    const heldBody = await held.json();
+    expect(held.status).toBe(200);
+    expect(heldBody.trace.outcome).toBe("blocked");
+    expect(heldBody.trace.issue.code).toBe("CONFIRMATION_REQUIRED");
+    expect(heldBody.trace.steps).toEqual([]);
+    expect(heldBody.trace.awaitingConfirmation.map((call: { tool: string }) => call.tool)).toEqual(["cases.resolve"]);
+    expect(store.snapshot("supervisor")).toEqual(before);
+
+    for (const approve of ['"yes"', "1", "null"]) {
+      expect((await post("/api/agent?role=supervisor", `{"utterance":"resolve cs_webhook","approve":${approve}}`)).status).toBe(400);
+    }
+    expect(store.snapshot("supervisor")).toEqual(before);
+
+    const approved = await post("/api/agent?role=supervisor", JSON.stringify({ utterance: "resolve cs_webhook", approve: true }));
+    const approvedBody = await approved.json();
+    expect(approvedBody.trace.outcome).toBe("completed");
+    expect(approvedBody.trace.confirmations).toEqual([{ message: expect.stringContaining("cases.resolve"), approved: true }]);
+    expect(store.getCase("cs_webhook").status).toBe("resolved");
+  });
+
+  it("does not let approval widen a viewer", async () => {
+    const before = store.snapshot("supervisor");
+    const response = await post("/api/agent?role=viewer", JSON.stringify({ utterance: "resolve cs_webhook", approve: true }));
+    const body = await response.json();
+    expect(body.trace.outcome).toBe("blocked");
+    expect(body.trace.issue.code).toBe("TOOL_NOT_ALLOWED");
+    expect(store.snapshot("supervisor")).toEqual(before);
+  });
+
   it("restricts reset to the supervisor role and preserves state on denial", async () => {
     store.createCase({ contactId: "ct_maya", title: "Keep this case", description: "Must survive denied reset", priority: "p1" });
     const before = store.snapshot("supervisor");

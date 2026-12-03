@@ -76,7 +76,8 @@ export type ToolErrorCode =
   | "PERMISSION_DENIED"
   | "NOT_FOUND"
   | "VALIDATION"
-  | "CONFLICT";
+  | "CONFLICT"
+  | "CONFIRMATION_DECLINED";
 
 export type ToolOk<T> = { ok: true; data: T };
 export type ToolErr = {

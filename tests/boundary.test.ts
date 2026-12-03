@@ -28,8 +28,8 @@ describe("protocol boundary", () => {
     vi.restoreAllMocks();
     while (sessions.length) await sessions.pop()!.close();
   });
-  async function connect(role: (typeof ROLES)[number], store = new OpsStore()) {
-    const session = await openOpsSession({ role, store });
+  async function connect(role: (typeof ROLES)[number], store = new OpsStore(), approve = false) {
+    const session = await openOpsSession({ role, store, confirm: approve ? () => true : undefined });
     sessions.push(session);
     return { session, store };
   }
@@ -120,7 +120,7 @@ describe("protocol boundary", () => {
   }
 
   it("operator mutation responses also redact internal notes", async () => {
-    const { session, store } = await connect("operator");
+    const { session, store } = await connect("operator", new OpsStore(), true);
     store.addInternalNote("cs_webhook", "BOUNDARY_PRIVATE_SENTINEL", "pr_supervisor");
     const result = await callTool(session.client, "cases.update", validArgs["cases.update"]);
     expect(result.isError).toBe(false);
@@ -129,7 +129,7 @@ describe("protocol boundary", () => {
   });
 
   it("rejects unknown assignees without changing the case", async () => {
-    const { session, store } = await connect("supervisor");
+    const { session, store } = await connect("supervisor", new OpsStore(), true);
     const before = store.snapshot("supervisor");
     for (const assignee_id of ["", "pr_missing"]) {
       await expectRejected(session, "cases.assign", { case_id: "cs_webhook", assignee_id }, "not-found");

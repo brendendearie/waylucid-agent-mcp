@@ -1,6 +1,6 @@
 import { advertisedTools, parseRole, type ToolName } from "../auth.ts";
 import { runAgent } from "../harness/run.ts";
-import { callTool, listToolNames, openOpsSession, type ToolCallResult } from "../mcp/session.ts";
+import { callTool, listToolNames, openOpsSession, type ConfirmationRecord, type ToolCallResult } from "../mcp/session.ts";
 import type { DeskSnapshot, Role, ToolResult } from "../ontology.ts";
 import { OpsStore } from "../store.ts";
 
@@ -14,6 +14,9 @@ export type EvalCheck =
   | { kind: "stepError"; tool: ToolName; code: string; occurrence?: number }
   | { kind: "protocolError"; code: number }
   | { kind: "outcome"; equals: "completed" | "blocked" | "failed" }
+  | { kind: "issue"; code: string }
+  // Exact counts of confirmation prompts answered yes and answered no.
+  | { kind: "confirmations"; approved: number; declined: number }
   | { kind: "stateUnchanged" }
   | { kind: "jsonPath"; path: string; equals?: unknown; exists?: boolean; contains?: string };
 
@@ -25,6 +28,8 @@ export type EvalCase = {
   utterance?: string;
   tool?: DirectCall;
   calls?: DirectCall[];
+  /** Answer the server's confirmation prompts with yes. Absent means every prompt is declined. */
+  approve?: boolean;
   checks: EvalCheck[];
 };
 
@@ -49,7 +54,7 @@ export const GOLDEN: EvalCase[] = [
   },
   {
     id: "viewer-cannot-file", title: "Viewer request cannot create a case or alter state", role: "viewer",
-    utterance: "Maya's webhook is failing — open a P1 case",
+    utterance: "Maya's webhook is failing. Open a P1 case",
     checks: [
       { kind: "outcome", equals: "blocked" },
       { kind: "stepsExclude", tools: ["cases.create"] },
@@ -58,7 +63,7 @@ export const GOLDEN: EvalCase[] = [
   },
   {
     id: "operator-demo-path", title: "Operator opens a case and binds its follow-up to the new case", role: "operator",
-    utterance: "Maya's webhook is failing — open a P1 case and a follow-up task to confirm they are sending the current signing secret.",
+    utterance: "Maya's webhook is failing. Open a P1 case and a follow-up task to confirm they are sending the current signing secret.",
     checks: [
       { kind: "outcome", equals: "completed" },
       { kind: "planEquals", tools: ["contacts.list", "cases.create", "tasks.create"] },
@@ -94,17 +99,18 @@ export const GOLDEN: EvalCase[] = [
     checks: [{ kind: "protocolError", code: -32602 }, { kind: "stateUnchanged" }],
   },
   {
-    id: "supervisor-resolve", title: "Supervisor direct resolve changes the intended case", role: "supervisor",
+    id: "supervisor-resolve", title: "Supervisor direct resolve changes the intended case", role: "supervisor", approve: true,
     tool: { name: "cases.resolve", arguments: { case_id: "cs_webhook", resolution_code: "fixed", resolution_summary: "Acme is now signing with the current secret." } },
     checks: [
       { kind: "stepOk", tool: "cases.resolve" },
+      { kind: "confirmations", approved: 1, declined: 0 },
       { kind: "jsonPath", path: "tool.data.case.status", equals: "resolved" },
       { kind: "jsonPath", path: "after.cases.0.status", equals: "resolved" },
       { kind: "jsonPath", path: "after.cases.1.status", equals: "waiting" },
     ],
   },
   {
-    id: "supervisor-assign-agent", title: "Supervisor harness uses an explicit case and assignee", role: "supervisor",
+    id: "supervisor-assign-agent", title: "Supervisor harness uses an explicit case and assignee", role: "supervisor", approve: true,
     utterance: "Assign case cs_webhook to pr_supervisor",
     checks: [
       { kind: "outcome", equals: "completed" },
@@ -114,7 +120,7 @@ export const GOLDEN: EvalCase[] = [
     ],
   },
   {
-    id: "supervisor-resolve-agent", title: "Supervisor harness resolves an explicit case with the supplied resolution", role: "supervisor",
+    id: "supervisor-resolve-agent", title: "Supervisor harness resolves an explicit case with the supplied resolution", role: "supervisor", approve: true,
     utterance: "Resolve case cs_webhook with resolution: Current signing secret verified",
     checks: [
       { kind: "outcome", equals: "completed" },
@@ -178,7 +184,7 @@ export const GOLDEN: EvalCase[] = [
     ],
   },
   {
-    id: "repeated-task-completion-conflicts", title: "Repeated calls preserve success and subsequent conflict", role: "operator",
+    id: "repeated-task-completion-conflicts", title: "Repeated calls preserve success and subsequent conflict", role: "operator", approve: true,
     calls: [
       { name: "tasks.complete", arguments: { task_id: "tk_retries" } },
       { name: "tasks.complete", arguments: { task_id: "tk_retries" } },
@@ -190,6 +196,48 @@ export const GOLDEN: EvalCase[] = [
       { kind: "jsonPath", path: "steps.tasks_complete.1.error.code", equals: "CONFLICT" },
       { kind: "jsonPath", path: "after.tasks.0.status", equals: "done" },
       { kind: "jsonPath", path: "after.tasks.1.status", equals: "open" },
+    ],
+  },
+  {
+    id: "unapproved-resolve-does-not-start", title: "An unapproved resolve plan stops before its first call", role: "supervisor",
+    utterance: "Resolve case cs_webhook with resolution: Current signing secret verified",
+    checks: [
+      { kind: "outcome", equals: "blocked" },
+      { kind: "issue", code: "CONFIRMATION_REQUIRED" },
+      { kind: "planEquals", tools: ["cases.get", "cases.resolve"] },
+      { kind: "stepsExclude", tools: ["cases.get", "cases.resolve"] },
+      { kind: "confirmations", approved: 0, declined: 0 },
+      { kind: "stateUnchanged" },
+    ],
+  },
+  {
+    id: "declined-resolve-leaves-state", title: "A declined confirmation leaves the case open", role: "supervisor",
+    tool: { name: "cases.resolve", arguments: { case_id: "cs_webhook", resolution_code: "fixed", resolution_summary: "Should never be applied" } },
+    checks: [
+      { kind: "stepError", tool: "cases.resolve", code: "CONFIRMATION_DECLINED" },
+      { kind: "confirmations", approved: 0, declined: 1 },
+      { kind: "stateUnchanged" },
+    ],
+  },
+  {
+    id: "unapproved-task-completion-does-not-start", title: "An operator cannot complete a task without confirmation", role: "operator",
+    utterance: "complete tk_retries",
+    checks: [
+      { kind: "outcome", equals: "blocked" },
+      { kind: "issue", code: "CONFIRMATION_REQUIRED" },
+      { kind: "stepsExclude", tools: ["tasks.get", "tasks.complete"] },
+      { kind: "stateUnchanged" },
+    ],
+  },
+  {
+    id: "approved-pause-is-confirmed-once", title: "An approved pause asks once and changes only that contact", role: "supervisor", approve: true,
+    utterance: "pause Jordan Hale",
+    checks: [
+      { kind: "outcome", equals: "completed" },
+      { kind: "planEquals", tools: ["contacts.list", "contacts.update_status"] },
+      { kind: "stepOk", tool: "contacts.update_status" },
+      { kind: "confirmations", approved: 1, declined: 0 },
+      { kind: "jsonPath", path: "steps.contacts_update_status.0.data.contact.status", equals: "paused" },
     ],
   },
 ];
@@ -210,6 +258,8 @@ export type EvalProbe = {
   plannedTools: string[];
   steps: ToolCallResult[];
   outcome?: string;
+  issueCode?: string;
+  confirmations: ConfirmationRecord[];
   toolResult?: unknown;
   protocolError?: { code: number; message: string };
   before: DeskSnapshot;
@@ -282,6 +332,13 @@ export function runCheck(check: EvalCheck, probe: EvalProbe): CheckResult {
       return { check, pass: probe.protocolError?.code === check.code, detail: probe.protocolError ? `${probe.protocolError.code}: ${probe.protocolError.message}` : "no protocol error" };
     case "outcome":
       return { check, pass: probe.outcome === check.equals, detail: probe.outcome ?? "no harness outcome" };
+    case "issue":
+      return { check, pass: probe.issueCode === check.code, detail: probe.issueCode ?? "no issue reported" };
+    case "confirmations": {
+      const approved = probe.confirmations.filter((record) => record.approved).length;
+      const declined = probe.confirmations.length - approved;
+      return { check, pass: approved === check.approved && declined === check.declined, detail: `${approved} approved, ${declined} declined` };
+    }
     case "stateUnchanged": {
       const pass = JSON.stringify(probe.before) === JSON.stringify(probe.after);
       return { check, pass, detail: pass ? "complete privileged snapshot unchanged" : "store changed" };
@@ -309,14 +366,16 @@ export async function runEvalCase(fixture: EvalCase): Promise<CaseResult> {
     if (fixture.checks.length === 0) throw new Error("A fixture must include at least one assertion");
     const store = new OpsStore();
     const before = store.snapshot("supervisor");
-    const session = await openOpsSession({ role: fixture.role, store });
+    const session = await openOpsSession({ role: fixture.role, store, confirm: fixture.approve ? () => true : undefined });
     try {
-      const probe: EvalProbe = { tools: await listToolNames(session.client), plannedTools: [], steps: [], before, after: before };
+      const probe: EvalProbe = { tools: await listToolNames(session.client), plannedTools: [], steps: [], confirmations: [], before, after: before };
       if (fixture.utterance !== undefined) {
-        const trace = await runAgent({ utterance: fixture.utterance, role: fixture.role, store, planner: "mock" });
+        const trace = await runAgent({ utterance: fixture.utterance, role: fixture.role, store, planner: "mock", approve: fixture.approve });
         probe.plannedTools = trace.plan.calls.map((call) => call.tool);
         probe.steps = trace.steps;
         probe.outcome = trace.outcome;
+        probe.issueCode = trace.issue?.code;
+        probe.confirmations = trace.confirmations ?? [];
         result.execution.denied = trace.denied;
       }
       const directCalls = fixture.calls ?? (fixture.tool ? [fixture.tool] : []);
@@ -334,6 +393,7 @@ export async function runEvalCase(fixture: EvalCase): Promise<CaseResult> {
         }
       }
       probe.after = store.snapshot("supervisor");
+      probe.confirmations = [...probe.confirmations, ...session.confirmations];
       result.execution.plannedTools = probe.plannedTools;
       result.execution.executedTools = probe.steps.map((step) => step.name);
       result.execution.outcome = probe.outcome;

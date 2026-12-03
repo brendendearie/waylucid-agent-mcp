@@ -1,17 +1,32 @@
 @import "tailwindcss";
 
+/*
+ * Lab Tech: one hue on near-black.
+ * State is carried by form (solid, dashed, inverted, hatched), never by a second
+ * color, so every scheme reads the same way and nothing depends on hue alone.
+ */
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --color-ink: #0b1018;
-  --color-panel: #121a26;
-  --color-panel-2: #182232;
-  --color-line: #2a3a51;
-  --color-paper: #edf2f8;
-  --color-mute: #8ea0b8;
-  --color-amber: #e8a54b;
-  --color-mint: #3dcf8e;
-  --color-rose: #f07178;
+  --font-display: "Michroma", "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-ink: var(--ink);
+  --color-ground: var(--ground);
+}
+
+:root {
+  --ink: #ffb23e;
+  --ground: #0a0806;
+  color-scheme: dark;
+}
+
+:root[data-scheme="phosphor"] {
+  --ink: #4bff7a;
+  --ground: #050a06;
+}
+
+:root[data-scheme="ice"] {
+  --ink: #8fd3ff;
+  --ground: #05080d;
 }
 
 html,
@@ -22,12 +37,47 @@ body,
 
 body {
   margin: 0;
-  background: radial-gradient(1200px 600px at 10% -10%, #1a2740 0%, transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, #2a1d10 0%, transparent 40%), var(--color-ink);
-  color: var(--color-paper);
-  font-family: var(--font-sans);
+  background-color: var(--ground);
+  /* Faint scanlines. Static, so there is no motion to reduce. */
+  background-image: repeating-linear-gradient(0deg, transparent 0 2px, color-mix(in srgb, var(--ink) 4%, transparent) 2px 3px);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 * {
   box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ink) 55%, white);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+/* Blocked and withheld surfaces: diagonal hatch in the scheme hue. */
+@utility hatch {
+  background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--ink) 18%, transparent) 7px 8px);
+}
+
+@utility glow {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+/* Ruler ticks under the header, after the instrument panels this borrows from. */
+@utility ruler {
+  height: 8px;
+  border-top: 1px solid var(--ink);
+  background-image: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 40px);
+}
+
+@media (prefers-contrast: more) {
+  body {
+    background-image: none;
+  }
 }

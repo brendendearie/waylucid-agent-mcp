@@ -4,6 +4,7 @@ import { advertisedTools, can, PRINCIPALS } from "../auth.ts";
 import type { Role } from "../ontology.ts";
 import { CASE_STATUSES, CONTACT_STATUSES, PRIORITIES, TASK_STATUSES } from "../ontology.ts";
 import { ConflictError, NotFoundError, dueAtSchema, type OpsStore } from "../store.ts";
+import { requireConfirmation } from "./confirm.ts";
 import { fail, fromUnknown, ok } from "./result.ts";
 
 const prioritySchema = z.enum(PRIORITIES);
@@ -107,14 +108,16 @@ export function registerTools(server: McpServer, store: OpsStore, role: Role): v
       {
         title: "Update contact status",
         description:
-          "Pause or reactivate a contact. Supervisor only. Operators cannot freeze an account from the tool catalog.",
+          "Pause or reactivate a contact. Supervisor only. Operators cannot freeze an account from the tool catalog. Requires confirmation before it runs.",
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
         inputSchema: z.strictObject({
           contact_id: z.string(),
           status: contactStatusSchema,
         }),
       },
-      async ({ contact_id, status }) => {
+      async ({ contact_id, status }, ctx) => {
+        const gate = await requireConfirmation("contacts.update_status", role, { contact_id, status }, ctx);
+        if (gate !== "confirmed") return gate;
         try {
           return ok({ contact: store.updateContactStatus(contact_id, status) });
         } catch (error) {
@@ -201,11 +204,13 @@ export function registerTools(server: McpServer, store: OpsStore, role: Role): v
         "cases.update",
         {
           title: "Update case",
-          description: "Update case fields including tags. Assignment and resolve are separate tools.",
+          description: "Update case fields including tags. Assignment and resolve are separate tools. Requires confirmation before it runs.",
           annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
           inputSchema: supervisorCaseUpdateSchema(),
         },
-        async ({ case_id, title, description, priority, tags }) => {
+        async ({ case_id, title, description, priority, tags }, ctx) => {
+          const gate = await requireConfirmation("cases.update", role, { case_id, title, description, priority, tags }, ctx);
+          if (gate !== "confirmed") return gate;
           try {
             const updated = store.updateCase(case_id, { title, description, priority, tags });
             return ok({ case: store.presentCase(updated.id, role) });
@@ -219,11 +224,13 @@ export function registerTools(server: McpServer, store: OpsStore, role: Role): v
         "cases.update",
         {
           title: "Update case",
-          description: "Update title, description, or priority. This role cannot set tags, assignee, or resolution.",
+          description: "Update title, description, or priority. This role cannot set tags, assignee, or resolution. Requires confirmation before it runs.",
           annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
           inputSchema: operatorCaseUpdateSchema(),
         },
-        async ({ case_id, title, description, priority }) => {
+        async ({ case_id, title, description, priority }, ctx) => {
+          const gate = await requireConfirmation("cases.update", role, { case_id, title, description, priority }, ctx);
+          if (gate !== "confirmed") return gate;
           try {
             const updated = store.updateCase(case_id, { title, description, priority });
             return ok({ case: store.presentCase(updated.id, role) });
@@ -240,14 +247,16 @@ export function registerTools(server: McpServer, store: OpsStore, role: Role): v
       "cases.assign",
       {
         title: "Assign case",
-        description: "Set the case assignee. Supervisor only. Resolved cases cannot be reassigned.",
+        description: "Set the case assignee. Supervisor only. Resolved cases cannot be reassigned. Requires confirmation before it runs.",
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
         inputSchema: z.strictObject({
           case_id: z.string(),
           assignee_id: z.string().describe("Principal id such as pr_supervisor or pr_operator"),
         }),
       },
-      async ({ case_id, assignee_id }) => {
+      async ({ case_id, assignee_id }, ctx) => {
+        const gate = await requireConfirmation("cases.assign", role, { case_id, assignee_id }, ctx);
+        if (gate !== "confirmed") return gate;
         try {
           const updated = store.assignCase(case_id, assignee_id);
           return ok({ case: store.presentCase(updated.id, role) });
@@ -264,7 +273,7 @@ export function registerTools(server: McpServer, store: OpsStore, role: Role): v
       "cases.resolve",
       {
         title: "Resolve case",
-        description: "Close a case with a resolution code and customer-safe summary. Supervisor only.",
+        description: "Close a case with a resolution code and customer-safe summary. Supervisor only. Requires confirmation before it runs.",
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
         inputSchema: z.strictObject({
           case_id: z.string(),
@@ -272,7 +281,9 @@ export function registerTools(server: McpServer, store: OpsStore, role: Role): v
           resolution_summary: z.string().trim().min(3).max(10_000),
         }),
       },
-      async ({ case_id, resolution_code, resolution_summary }) => {
+      async ({ case_id, resolution_code, resolution_summary }, ctx) => {
+        const gate = await requireConfirmation("cases.resolve", role, { case_id, resolution_code, resolution_summary }, ctx);
+        if (gate !== "confirmed") return gate;
         try {
           const updated = store.resolveCase(case_id, resolution_code, resolution_summary);
           return ok({ case: store.presentCase(updated.id, role) });
@@ -373,13 +384,15 @@ export function registerTools(server: McpServer, store: OpsStore, role: Role): v
       "tasks.complete",
       {
         title: "Complete task",
-        description: "Mark a task done.",
+        description: "Mark a task done. Requires confirmation before it runs.",
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
         inputSchema: z.strictObject({
           task_id: z.string(),
         }),
       },
-      async ({ task_id }) => {
+      async ({ task_id }, ctx) => {
+        const gate = await requireConfirmation("tasks.complete", role, { task_id }, ctx);
+        if (gate !== "confirmed") return gate;
         try {
           return ok({ task: store.completeTask(task_id) });
         } catch (error) {
