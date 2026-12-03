@@ -4,6 +4,41 @@ Dated entries, newest first. Each claim here is backed by a command recorded in 
 
 ## Unreleased
 
+### 2026-12-02: hosted receipts
+
+- The verification record links the hosted CI runs for the December changes: all four targets passed on each of the three pull-request heads.
+
+### 2026-12-01: interface, figures, and self-checking docs
+
+Added
+
+- A restyled playground: one hue on near-black in three schemes, with state carried by form. A solid bar is completed, a dashed and hatched box is blocked, a double rule is failed.
+- A scenario deck of five one-click runs, and an isometric catalog plate drawn from the permission matrix: block height is consequence, and a tool withheld from the role is a flat dashed outline.
+- A README banner, architecture figure, and screenshots captured from the running playground by `pnpm capture`. The script fails on a console warning, a page error, a request to another origin, horizontal overflow, or a control that is unnamed or shorter than 44px.
+- `pnpm figures`, part of `pnpm check` and CI. It fails when the README or the verification record quotes a test, eval, tool, or dependency count this checkout does not produce.
+- `tests/docs.test.ts`: 8 tests for relative links, figure sizes, contrast in every scheme, and interface source that references another origin.
+
+Security
+
+- Fonts are installed from npm and bundled. The interface no longer loads a stylesheet or font from another origin.
+
+Changed
+
+- The confirmation panel lists the whole plan and marks the calls that need confirmation.
+- Public copy and interface strings use no em dashes, and a test enforces it. The demo sentence now reads as two sentences; the planner accepts a period, colon, comma, semicolon, hyphen, or dash between them.
+- The read-only probe button is now scenario card S-04.
+- `pnpm check` writes `test-results.xml` and runs `pnpm figures` before the build.
+- Three development dependencies: `@fontsource/michroma`, `@fontsource/ibm-plex-mono`, and `playwright-core`, which drives an installed browser and downloads none.
+- README figures updated to 209 tests across 16 files and a 165-package lockfile.
+
+### 2026-12-01: loopback-only playground
+
+Security
+
+- The playground process now opens one listening socket, on loopback. With Vite 8.4 in middleware mode, the hot-reload WebSocket had been listening on port 24678 on every interface even with `hmr: false`. Hot reload is now attached to the loopback listener.
+- Added `tests/server.test.ts`: 4 tests that start the real playground process, check that no second socket is opened, and check that a hot-reload connection is refused from a browser origin without the page token or for another host name.
+- README figures updated to 192 tests across 15 files.
+
 ### 2026-12-01: confirmation gate
 
 Added

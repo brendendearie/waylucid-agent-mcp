@@ -43,4 +43,15 @@ describe("public copy", () => {
     }
     expect(hits).toEqual([]);
   });
+
+  it("uses no em dashes in public copy or interface strings", () => {
+    const files: string[] = [];
+    for (const name of ROOTS) walk(join(ROOT, name), files);
+    const hits = files.flatMap((file) =>
+      readFileSync(file, "utf8")
+        .split(/\r?\n/)
+        .flatMap((line, index) => (line.includes("\u2014") ? [`${relative(ROOT, file)}:${index + 1}`] : [])),
+    );
+    expect(hits).toEqual([]);
+  });
 });

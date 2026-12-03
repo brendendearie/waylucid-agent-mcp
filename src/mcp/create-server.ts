@@ -32,7 +32,7 @@ export function createOpsServer(options: CreateServerOptions = {}): McpServer {
       description: [
         `Harborline ops desk as ${role}.`,
         "Harborline is fictional seed data.",
-        "Use only advertised tools. Do not invent ids — list or search first.",
+        "Use only advertised tools. Do not invent ids. List or search first.",
         "Internal notes are supervisor-only and must never be paraphrased to a customer.",
       ].join(" "),
     },

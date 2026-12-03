@@ -11,7 +11,7 @@ async function main(): Promise<void> {
     console.log(`waylucid deterministic regression · ${report.passed}/${report.total} passed\n`);
     console.log(`${report.scope}\n`);
     for (const result of report.results) {
-      console.log(`${result.pass ? "PASS" : "FAIL"}  ${result.id} — ${result.title}`);
+      console.log(`${result.pass ? "PASS" : "FAIL"}  ${result.id}: ${result.title}`);
       if (result.error) console.log(`      execution: ${result.error}`);
       for (const check of result.checks.filter((row) => !row.pass)) console.log(`      ${check.check.kind}: ${check.detail}`);
     }

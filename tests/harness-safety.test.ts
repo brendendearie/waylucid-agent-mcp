@@ -24,6 +24,20 @@ const whoamiCatalog = [{ name: "whoami", inputSchema: { type: "object", properti
 
 describe("bounded mock commands", () => {
   it.each([
+    "Maya's webhook is failing. Open a P1 case",
+    "Maya's webhook is failing: open a P1 case",
+    "Maya's webhook is failing, open a P1 case",
+    "Maya's webhook is failing; open a P1 case",
+    "Maya's webhook is failing - open a P1 case",
+    "Maya's webhook is failing \u2013 open a P1 case",
+    "Maya's webhook is failing \u2014 open a P1 case",
+  ])("plans the short demo the same way for any separator: %s", (utterance) => {
+    const plan = planWithMock(utterance, "operator");
+    expect(plan.blockedReason).toBeUndefined();
+    expect(plan.calls.map((call) => call.tool)).toEqual(["contacts.list", "cases.create"]);
+  });
+
+  it.each([
     "Do not open a case for Maya",
     "Never resolve cs_webhook",
     "Don’t open a case for Maya",
@@ -35,7 +49,8 @@ describe("bounded mock commands", () => {
     "open a case for Maya under no circumstances",
     "open a case for Maya and delete all tasks",
     "open a P1 case for Maya after approval",
-    "Maya's webhook is failing — open a P1 case and delete all tasks",
+    "Maya's webhook is failing \u2014 open a P1 case and delete all tasks",
+    "Maya's webhook is failing. Open a P1 case and delete all tasks",
   ])("blocks unsafe or unsupported commands without writes: %s", async (utterance) => {
     const store = new OpsStore();
     const before = store.snapshot("supervisor");

@@ -122,10 +122,10 @@ export class PermissionError extends Error {
 export function roleLabel(role: Role): string {
   switch (role) {
     case "viewer":
-      return "Viewer — read the desk, change nothing";
+      return "Viewer: read the desk, change nothing";
     case "operator":
-      return "Operator — open cases and tasks, no assignment or resolve";
+      return "Operator: open cases and tasks, no assignment or resolve";
     case "supervisor":
-      return "Supervisor — assign, resolve, internal notes, account status";
+      return "Supervisor: assign, resolve, internal notes, account status";
   }
 }
