@@ -15,7 +15,7 @@ function step(ok: boolean): ToolCallResult {
 
 function probe(steps: ToolCallResult[] = []): EvalProbe {
   const snapshot = new OpsStore().snapshot("supervisor");
-  return { tools: [], plannedTools: [], steps, before: snapshot, after: structuredClone(snapshot) };
+  return { tools: [], plannedTools: [], steps, confirmations: [], before: snapshot, after: structuredClone(snapshot) };
 }
 
 describe("golden eval set", () => {
@@ -52,7 +52,7 @@ describe("golden eval set", () => {
 
   it("detects a real write when the fixture incorrectly expects no change", async () => {
     const result = await runEvalCase({
-      id: "mutation-negative-control", title: "completion is a mutation", role: "operator",
+      id: "mutation-negative-control", title: "completion is a mutation", role: "operator", approve: true,
       tool: { name: "tasks.complete", arguments: { task_id: "tk_retries" } },
       checks: [{ kind: "stepOk", tool: "tasks.complete" }, { kind: "stateUnchanged" }],
     });

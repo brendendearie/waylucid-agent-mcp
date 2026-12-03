@@ -82,7 +82,7 @@ export function planWithMock(utterance: string, role: Role): Plan {
   // prefix when a qualifier or additional action remains unparsed.
   const command = text;
   const isDemo = text.toLowerCase() === DEMO_UTTERANCE.toLowerCase();
-  const shortDemo = text.match(/^(Maya(?: Chen)?|Jordan(?: Hale)?|Priya(?: Shah)?)'s webhook is failing\s*[—–-]\s*(?:open|file|create)\s+a\s+p[123]\s+case[.!]?$/i);
+  const shortDemo = text.match(/^(Maya(?: Chen)?|Jordan(?: Hale)?|Priya(?: Shah)?)'s webhook is failing\s*[\u2014\u2013\-.:;,]\s*(?:open|file|create)\s+a\s+p[123]\s+case[.!]?$/i);
   const create = text.match(/^(?:open|file|create)\s+(?:a\s+)?(?:p[123]\s+)?case\s+for\s+(Maya(?: Chen)?|Jordan(?: Hale)?|Northwind|Priya(?: Shah)?|ct_[a-z0-9_-]+)(\s+and\s+(?:(?:create|add)\s+)?(?:a\s+)?follow[- ]up task)?[.!]?$/i);
   if (isDemo || shortDemo || create) {
     const lookup = contactLookup(isDemo ? "Maya" : shortDemo?.[1] ?? create![1]!);
@@ -141,4 +141,4 @@ export function planWithMock(utterance: string, role: Role): Plan {
 }
 
 export const DEMO_UTTERANCE =
-  "Maya's webhook is failing — open a P1 case and a follow-up task to confirm they are sending the current signing secret.";
+  "Maya's webhook is failing. Open a P1 case and a follow-up task to confirm they are sending the current signing secret.";

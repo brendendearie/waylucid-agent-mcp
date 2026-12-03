@@ -35,10 +35,12 @@ async function main(): Promise<void> {
     console.log(`Usage:
   pnpm agent --list-tools [--role operator] [--json]
   pnpm agent --demo [--role operator] [--json]
-  pnpm agent [--role supervisor] "assign cs_webhook to pr_supervisor and resolve it"
+  pnpm agent [--role supervisor] [--approve] "assign cs_webhook to pr_supervisor and resolve it"
 
 Roles: viewer | operator | supervisor
 Planner: mock by default. Set WAYLUCID_LLM=openai|anthropic and the matching API key to use a live model.
+--approve answers yes to the server's confirmation prompts. Without it, a plan that would
+change or close an existing record stops before its first call.
 --json emits a machine-readable trace or catalog. Blocked and failed runs exit nonzero.
 There is no --dry-run option. Unknown or conflicting options are rejected before execution.`);
     return;
@@ -49,7 +51,7 @@ There is no --dry-run option. Unknown or conflicting options are rejected before
   }
 
   desk.reset();
-  const trace = await runAgent({ utterance: command.utterance, role: command.role, store: desk });
+  const trace = await runAgent({ utterance: command.utterance, role: command.role, store: desk, approve: command.approve });
   console.log(command.json ? JSON.stringify(trace, null, 2) : formatTrace(trace));
   if (trace.outcome !== "completed") process.exitCode = 1;
 }
