@@ -4,6 +4,10 @@ Dated entries, newest first. Each claim here is backed by a command recorded in 
 
 ## Unreleased
 
+### 2026-12-03: test timeout for subprocess tests
+
+- Raised the Vitest timeout from the 5 second default to 30 seconds. Two tests that start a CLI subprocess timed out once on the Windows, Node 24 runner at 5.3 and 5.5 seconds; the same code had passed there at 1.3 and 2.2 seconds the day before. No test was changed, skipped, or removed.
+
 ### 2026-12-02: hosted receipts
 
 - The verification record links the hosted CI runs for the December changes: all four targets passed on each of the three pull-request heads.
