@@ -55,7 +55,7 @@ async function callOpenAi(system: string, user: string, timeoutMs: number): Prom
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
-      model: process.env.OPENAI_MODEL ?? "gpt-4.1-mini", temperature: 0, max_tokens: 4096,
+      model: process.env.OPENAI_MODEL ?? "gpt-6.2-sol", max_completion_tokens: 4096,
       response_format: { type: "json_object" },
       messages: [{ role: "system", content: system }, { role: "user", content: user }],
     }),
@@ -72,7 +72,7 @@ async function callAnthropic(system: string, user: string, timeoutMs: number): P
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-20250514", max_tokens: 4096,
+      model: process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5", max_tokens: 4096,
       system, messages: [{ role: "user", content: user }],
     }),
   }, "Anthropic", timeoutMs);

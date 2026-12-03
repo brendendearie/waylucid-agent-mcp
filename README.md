@@ -3,14 +3,15 @@
 **A permission-aware MCP server and agent harness that validates an entire plan before execution, narrows each role's tool surface, and records every step.**
 
 [![Verify reference](https://github.com/brendendearie/waylucid-agent-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brendendearie/waylucid-agent-mcp/actions/workflows/ci.yml)
-[![MCP SDK 2.0](https://img.shields.io/badge/MCP%20SDK-2.0-7C3AED)](package.json)
+[![MCP SDK 2.4](https://img.shields.io/badge/MCP%20SDK-2.4-7C3AED)](package.json)
+[![MCP 2026-07-28](https://img.shields.io/badge/MCP%20revision-2026--07--28-0EA5E9)](docs/PROTOCOL.md)
 [![Node.js 22 and 24](https://img.shields.io/badge/CI-Node.js%2022%20%7C%2024-5FA04E?logo=nodedotjs&logoColor=white)](.github/workflows/ci.yml)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)](tsconfig.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-F5A524.svg)](LICENSE)
 
 Harborline is a fictional operations desk built to make agent boundaries visible. It combines a real MCP server, role-scoped tools, a deterministic agent harness, optional OpenAI and Anthropic planners, an interactive React playground, and repeatable regression evidence.
 
-**[125 automated tests](docs/VERIFICATION.md) · 18/18 eval scenarios · 66/66 assertions · Windows and Linux CI · zero known vulnerabilities at the recorded audit**
+**[152 automated tests](docs/VERIFICATION.md) · 18/18 eval scenarios · 66/66 assertions · Windows and Linux CI · zero known vulnerabilities at the recorded audit**
 
 Built by **[Brenden Dearie](https://www.linkedin.com/in/brendendearie/)** · [GitHub](https://github.com/brendendearie)
 
@@ -45,8 +46,10 @@ That behavior is enforced across discovery, input schemas, dispatch, result reda
 | Safe result binding | A lookup must return exactly one record before a dependent write can use its ID | Missing and ambiguous lookup regressions |
 | Data redaction | Internal note bodies are only returned to supervisors | Protocol and snapshot tests |
 | Failure containment | Execution stops after the first runtime error and reports remaining skipped steps | Dependency and repeated-action fixtures |
+| Private catalogs on the stateless revision | On protocol 2026-07-28, role-scoped catalogs and resources are marked private with zero TTL and listed in a stable order | Protocol-revision tests over real round trips |
 | Local transport guards | Playground binds to loopback and validates Host, Origin, role headers, and body size | Real HTTP and Streamable HTTP MCP tests |
 | Auditable output | Human-readable transcripts, JSON traces, JUnit, and eval reports use explicit outcomes | CLI and CI artifact checks |
+| Public-safety gate | Every publishable file is scanned for credential formats, personal contact details, and machine paths | Planted-sample tests plus a full-tree scan |
 
 ## Architecture
 
@@ -136,10 +139,10 @@ pnpm audit
 
 The current recorded run includes:
 
-- **125 tests across 11 files**, including protocol, transport, permission, CLI, and state-invariance checks.
+- **152 tests across 13 files**, including protocol, transport, permission, CLI, state-invariance, protocol-revision, and public-safety checks.
 - **18/18 deterministic eval scenarios and 66/66 assertions** covering catalogs, writes, denials, redaction, ambiguity, negation, and runtime conflicts.
 - **Four hosted CI targets:** Windows and Linux with Node 22 and 24.
-- **A frozen 173-package dependency graph** and zero known vulnerabilities at the recorded audit.
+- **A frozen 162-package dependency graph** and zero known vulnerabilities at the recorded audit.
 - **An interactive browser walkthrough** at desktop and 390px mobile width, with no horizontal page overflow or console warnings.
 
 Read the [verification record](docs/VERIFICATION.md) for exact scope and receipts. GitHub Actions uploads JUnit and JSON eval artifacts for each matrix job.
@@ -170,7 +173,7 @@ Model and environment options are documented in [`.env.example`](.env.example). 
 - The planner is one-shot. Deterministic evals establish the checked behaviors, not general model accuracy.
 - Consequential production actions still need application-enforced confirmation and scoped credentials.
 
-See [design decisions](docs/DESIGN.md), [security scope](docs/SECURITY.md), and the [demo walkthrough](docs/DEMO.md).
+See [design decisions](docs/DESIGN.md), [security scope](docs/SECURITY.md), [protocol revision notes](docs/PROTOCOL.md), the [demo walkthrough](docs/DEMO.md), and the [changelog](CHANGELOG.md).
 
 ## Code map
 

@@ -1,6 +1,43 @@
 # Local verification record
 
-Recorded September 16, 2026, America/Phoenix. Environment: Windows, Node 22.14.0, pnpm 11.19.0. This records a local verification run, not a hosted CI result.
+Recorded December 1, 2026, America/Phoenix. Environment: Linux, Node 22.23.5, pnpm 11.19.0, MCP SDK 2.4.0. This records a local verification run, not a hosted CI result. Windows and the browser walkthrough were not repeated for this record; the September record below still describes them.
+
+| Gate | Observed result |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | Passed; 162 lockfile packages |
+| `pnpm audit` | No known vulnerabilities found |
+| `pnpm typecheck` | Passed |
+| `pnpm test` | 152 tests across 13 files passed; 1 skipped |
+| `pnpm eval` | 18/18 fixtures, 66/66 assertions passed |
+| `pnpm eval --json` | Standalone JSON parsed successfully |
+| `pnpm build` | Playground production assets compiled |
+| JUnit reporter used by CI | 153 test cases reported, XML report emitted |
+| Planted credential in `docs/` | `tests/public-safety.test.ts` failed, then passed once the file was removed |
+| Planted term in `.public-denylist.local` | The local-denylist check failed and named the denylist entry, not the term |
+
+The skipped test is the local-denylist check. It runs only when the untracked `.public-denylist.local` file exists, so it is skipped in CI by design.
+
+Before this update, `pnpm audit` reported 22 advisories against the September lockfile: 1 critical, 7 high, 11 moderate, and 3 low. Updating the MCP SDK from 2.0.0 to 2.4.0 left 15. Updating vite, vitest, zod, and the transitive `fast-uri` and `source-map-js` cleared the rest.
+
+New in this record: the protocol-revision tests negotiate MCP 2026-07-28 over real client and server round trips and assert private, zero-TTL cache fields and a stable catalog order for every role. See [protocol revision notes](PROTOCOL.md).
+
+Key negative checks: forbidden tools and fields leave state unchanged; malformed or schema-invalid later calls prevent earlier writes; ambiguous lookups do not choose the first record; conditional/unsupported mutation commands refuse execution; failed runtime dependencies stop subsequent calls; a transport failure cannot masquerade as a permission denial. The CLI rejects unknown, duplicate, and conflicting flags before planning; JSON traces preserve completed/blocked exit statuses. The public-copy and public-safety regressions cover every publishable file.
+
+## Hosted CI receipt
+
+No hosted run exists yet for the December update. The most recent hosted receipt is for commit `6239570`, which passed all four hosted configurations in both its [branch run](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/35126556408) and [pull-request run](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/35126561682): Windows and Linux with Node 22 and 24. Each ran frozen install, typecheck, tests, evals, and build, then uploaded verification reports.
+
+## Not verified
+
+Live paid-provider behavior, third-party host GUIs, production security, load/scalability, durable recovery, and customer outcomes were not established by these checks.
+
+The default provider models changed in the December update, and the OpenAI request now sends `max_completion_tokens` and no `temperature`. Those requests were not exercised against a live key.
+
+The current reference retains earlier successful writes after a later runtime failure. It does not claim transactional rollback. Schema validation is not a general test of user intent for a live model.
+
+## Earlier record: September 16, 2026
+
+Environment: Windows, Node 22.14.0, pnpm 11.19.0, MCP SDK 2.0.0. A local run, not a hosted CI result.
 
 | Gate | Observed result |
 | --- | --- |
@@ -17,15 +54,3 @@ Recorded September 16, 2026, America/Phoenix. Environment: Windows, Node 22.14.0
 | Final desktop browser console | No warnings or errors |
 
 The screenshot in README is from the actual local playground with fictional records. It is not a design mockup. Browser walkthroughs were interactive verification, not a committed automated UI test suite.
-
-Key negative checks: forbidden tools and fields leave state unchanged; malformed or schema-invalid later calls prevent earlier writes; ambiguous lookups do not choose the first record; conditional/unsupported mutation commands refuse execution; failed runtime dependencies stop subsequent calls; a transport failure cannot masquerade as a permission denial. The CLI rejects unknown, duplicate, and conflicting flags before planning; JSON traces preserve completed/blocked exit statuses. The public-copy regression includes the documentation directory.
-
-## Hosted CI receipt
-
-The merged upgrade, commit `6239570`, passed all four hosted configurations in both its [branch run](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/35126556408) and [pull-request run](https://github.com/brendendearie/waylucid-agent-mcp/actions/runs/35126561682): Windows and Linux with Node 22 and 24. Each ran frozen install, typecheck, tests, evals, and build, then uploaded verification reports.
-
-## Not verified
-
-Live paid-provider behavior, third-party host GUIs, production security, load/scalability, durable recovery, and customer outcomes were not established by these checks.
-
-The current reference retains earlier successful writes after a later runtime failure. It does not claim transactional rollback. Schema validation is not a general test of user intent for a live model.

@@ -9,6 +9,12 @@ This is a local, single-user, fictional-data simulator. The public role selector
 - Malformed plans, unsafe placeholder dependencies, ambiguous lookups.
 - Invalid roles, malformed JSON, excessive bodies, invalid Host and cross-origin requests.
 - Requests whose wording must not accidentally turn a read into a write.
+- Role-scoped catalogs, resource lists, and resource bodies marked `cacheScope: "private"` with `ttlMs: 0` on protocol revision 2026-07-28, so a shared intermediary is never told it may cache one role's view for another.
+- Credentials, personal contact details, and machine paths in any file that would be published.
+
+## Reporting a vulnerability
+
+Report it privately through this repository's Security tab using GitHub private vulnerability reporting. Please do not open a public issue for an undisclosed vulnerability. Include the affected file or command, the role involved, and the smallest reproduction you have.
 
 ## Trust boundaries
 
@@ -20,4 +26,10 @@ Provider calls are opt-in and use environment credentials. Never put secrets in 
 
 No verified identity, tenant isolation, durable audit log, transaction rollback, rate limiting, public hosting, or general prompt-injection defense is provided. Passing tests establish only the exercised behaviors.
 
-For real deployments, follow the [MCP security guidance](https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices) and design authentication/resource authorization for the actual system.
+For real deployments, follow the [MCP security guidance](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices) and design authentication/resource authorization for the actual system. [Protocol revision notes](PROTOCOL.md) list what this reference does and does not implement from the 2026-07-28 revision.
+
+## Keeping the repository public-safe
+
+`tests/public-safety.test.ts` scans every publishable file for credential formats, non-fictional email addresses, phone numbers, street addresses, tax identifiers, and machine paths. It reports the file, line, and rule, never the matched text, because CI logs are public too. Seed data uses the reserved `.example` domain.
+
+Names that are sensitive because of who they are, such as clients or internal systems, must not be listed in a public file. Put them in an untracked `.public-denylist.local` file, one term per line. The same test then checks for them locally and is skipped in CI, where the file does not exist.

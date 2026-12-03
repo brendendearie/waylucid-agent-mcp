@@ -24,3 +24,4 @@ REBUILD-STATUS.md
 eval-report.json
 test-results.xml
 output/playwright/
+.public-denylist.local
